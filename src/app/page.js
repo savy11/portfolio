@@ -16,33 +16,33 @@ import { motion, AnimatePresence } from 'framer-motion';
 const portfolioItems = [
   {
     id: 1,
-    title: "Mister Singh 1000",
+    title: "Muscle Ammo",
     categories: ["redesign", "ecommerce"],
-    image: "/img/portfolio/portfolio-1.png",
-    link: "https://mistersingh1000.com/",
+    image: "/portfolio/img/portfolio/portfolio-1.png",
+    link: "https://muscleammo.in/",
     categoryLabel: "Re-Design / E-Commerce"
   },
   {
     id: 2,
     title: "Myamall",
     categories: ["ecommerce"],
-    image: "/img/portfolio/portfolio-2.png",
+    image: "/portfolio/img/portfolio/portfolio-2.png",
     link: "http://www.myamall.com/",
     categoryLabel: "E-Commerce"
   },
   {
     id: 3,
-    title: "ARS Polystyrene",
+    title: "Drring",
     categories: ["redesign"],
-    image: "/img/portfolio/portfolio-3.png",
-    link: "https://www.arspolystyrene.com/",
+    image: "/portfolio/img/portfolio/portfolio-3.png",
+    link: "https://drring.health/",
     categoryLabel: "Re-Design"
   },
   {
     id: 4,
     title: "Apsley Tailors",
     categories: ["development"],
-    image: "/img/portfolio/portfolio-4.png",
+    image: "/portfolio/img/portfolio/portfolio-4.png",
     link: "https://www.apsleytailors.com/",
     categoryLabel: "Development"
   },
@@ -50,7 +50,7 @@ const portfolioItems = [
     id: 5,
     title: "JJS Tailors",
     categories: ["development"],
-    image: "/img/portfolio/portfolio-5.png",
+    image: "/portfolio/img/portfolio/portfolio-5.png",
     link: "https://www.jjstailors.com/",
     categoryLabel: "Development"
   },
@@ -58,7 +58,7 @@ const portfolioItems = [
     id: 6,
     title: "Digital Loosers",
     categories: ["redesign"],
-    image: "/img/portfolio/portfolio-6.png",
+    image: "/portfolio/img/portfolio/portfolio-6.png",
     link: "https://www.digitalloosers.com/",
     categoryLabel: "Re-Design"
   },
@@ -66,7 +66,7 @@ const portfolioItems = [
     id: 7,
     title: "Centex Exports",
     categories: ["redesign", "development"],
-    image: "/img/portfolio/portfolio-7.png",
+    image: "/portfolio/img/portfolio/portfolio-7.png",
     link: "http://centexexports.com/",
     categoryLabel: "Re-Design / Development"
   },
@@ -74,18 +74,18 @@ const portfolioItems = [
     id: 8,
     title: "Didar Heart Beat",
     categories: ["redesign", "ecommerce"],
-    image: "/img/portfolio/portfolio-8.png",
+    image: "/portfolio/img/portfolio/portfolio-8.png",
     link: "https://didarheartbeat.com/",
     categoryLabel: "Re-Design / E-Commerce"
   },
-  {
+  /*{
     id: 9,
     title: "Leamas Tech",
     categories: ["redesign", "ecommerce"],
-    image: "/img/portfolio/portfolio-9.png",
+    image: "/portfolio/img/portfolio/portfolio-9.png",
     link: "https://leamastech.com/",
     categoryLabel: "Re-Design / E-Commerce"
-  }
+  }*/
 ];
 
 export default function Home() {
@@ -186,7 +186,7 @@ export default function Home() {
                 <a href="#portfolio" onClick={(e) => scrollToSection(e, '#portfolio')} className="btn btn-primary">Explore My Work</a>
               </Magnetic>
               <Magnetic>
-                <a href="/docs/CV_Shubham_Kumar.pdf" target="_blank" className="btn btn-outline">
+                <a href="/portfolio/docs/CV_Shubham_Kumar.pdf" target="_blank" className="btn btn-outline">
                   Download CV <i className="fa-solid fa-download icon-right"></i>
                 </a>
               </Magnetic>
@@ -195,7 +195,6 @@ export default function Home() {
           
           <div className="hero-image-wrapper">
             <Hero3D />
-            
           </div>
         </div>
       </section>
@@ -641,34 +640,62 @@ export default function Home() {
             <AnimatePresence mode="popLayout">
               {portfolioItems
                 .filter((item) => filter === 'all' || item.categories.includes(filter))
-                .map((item) => (
-                  <motion.div
-                    layout
-                    initial={{ opacity: 0, scale: 0.9, y: 15 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.9, y: 15 }}
-                    transition={{ duration: 0.35, ease: 'easeInOut' }}
-                    key={item.id}
-                    className="reveal-3d active"
-                  >
-                    <TiltCard className="portfolio-item-card">
-                      <div className="tilt-card-inner portfolio-img-box">
-                        <img src={item.image} alt={item.title} />
-                        <div className="portfolio-overlay">
-                          <div className="portfolio-meta">
-                            <span className="portfolio-category">{item.categoryLabel}</span>
-                            <h4 className="portfolio-item-title">{item.title}</h4>
+                .map((item) => {
+                  const isWide = item.id === 1 || item.id === 5 || item.id === 9;
+                  return (
+                    <motion.div
+                      layout
+                      initial={{ opacity: 0, scale: 0.9, y: 15 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.9, y: 15 }}
+                      transition={{ duration: 0.35, ease: 'easeInOut' }}
+                      key={item.id}
+                      className={`reveal-3d active ${isWide ? 'portfolio-bento-wide' : ''}`}
+                    >
+                      <TiltCard className="portfolio-item-card">
+                        <div className="tilt-card-inner portfolio-card-inner">
+                          {/* Browser Window Header Mockup */}
+                          <div className="portfolio-card-header">
+                            <div className="browser-dots">
+                              <span className="dot dot-red"></span>
+                              <span className="dot dot-yellow"></span>
+                              <span className="dot dot-green"></span>
+                            </div>
+                            <span className="browser-url">
+                              {item.link.replace('https://', '').replace('http://', '').replace('www.', '').replace(/\/$/, '')}
+                            </span>
                           </div>
-                          <div className="portfolio-actions">
-                            <a href={item.link} target="_blank" aria-label="Visit Website">
-                              <i className="fa-solid fa-link"></i>
-                            </a>
+
+                          {/* Screenshot Content Box */}
+                          <div className="portfolio-img-box">
+                            <img src={item.image} alt={item.title} className="portfolio-image" />
+                            <div className="portfolio-img-overlay"></div>
+                          </div>
+
+                          {/* Glass Details Footer */}
+                          <div className="portfolio-card-details">
+                            <div className="portfolio-meta">
+                              <div className="portfolio-category-tags">
+                                {item.categories.map((cat, idx) => (
+                                  <span key={idx} className={`category-tag tag-${cat}`}>
+                                    {cat === 'redesign' ? 'Re-Design' : cat === 'ecommerce' ? 'E-Commerce' : 'Development'}
+                                  </span>
+                                ))}
+                              </div>
+                              <h4 className="portfolio-item-title">{item.title}</h4>
+                            </div>
+                            <div className="portfolio-actions">
+                              <a href={item.link} target="_blank" rel="noopener noreferrer" className="portfolio-link-btn" aria-label={`Visit ${item.title}`}>
+                                <span>Visit Site</span>
+                                <i className="fa-solid fa-arrow-right-long arrow-icon"></i>
+                              </a>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    </TiltCard>
-                  </motion.div>
-                ))
+                      </TiltCard>
+                    </motion.div>
+                  );
+                })
               }
             </AnimatePresence>
           </motion.div>
@@ -719,8 +746,8 @@ export default function Home() {
                   <div className="social-wrapper">
                     <span className="social-title">Follow Me</span>
                     <div className="social-links">
-                      <Magnetic><a href="https://www.linkedin.com/in/shubham-kumar-5694a5142" target="_blank" aria-label="LinkedIn"><i className="fa-brands fa-linkedin-in"></i></a></Magnetic>
-                      <Magnetic><a href="https://github.com/savy11/" target="_blank" aria-label="GitHub"><i className="fa-brands fa-github"></i></a></Magnetic>
+                      <a href="https://www.linkedin.com/in/shubham-kumar-5694a5142" target="_blank" aria-label="LinkedIn"><i className="fa-brands fa-linkedin-in"></i></a>
+                      <a href="https://github.com/savy11/" target="_blank" aria-label="GitHub"><i className="fa-brands fa-github"></i></a>
                     </div>
                   </div>
                 </div>

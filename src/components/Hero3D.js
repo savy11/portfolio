@@ -1,41 +1,90 @@
 'use client';
 
-import React, { useRef, useState, useEffect, Suspense } from 'react';
+import React, { useRef, useMemo, useState, useEffect, Suspense } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { OrbitControls, MeshDistortMaterial } from '@react-three/drei';
+import { OrbitControls } from '@react-three/drei';
 import { motion } from 'framer-motion';
 
-function MorphingShape() {
-  const meshRef = useRef();
+function Globe() {
+  const groupRef = useRef();
   
+  // Generate random data points on the sphere surface
+  const pointCount = 380;
+  const positions = useMemo(() => {
+    const arr = new Float32Array(pointCount * 3);
+    for (let i = 0; i < pointCount; i++) {
+      const phi = Math.acos(2 * Math.random() - 1);
+      const theta = Math.random() * Math.PI * 2;
+      const r = 1.51; // slightly larger than the grid sphere radius
+      arr[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      arr[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+      arr[i * 3 + 2] = r * Math.cos(phi);
+    }
+    return arr;
+  }, [pointCount]);
+
   useFrame((state) => {
     const time = state.clock.getElapsedTime();
-    if (meshRef.current) {
-      // Gentle floating animation
-      meshRef.current.position.y = Math.sin(time * 0.8) * 0.12;
-      // Mouse-linked rotation tilt
-      meshRef.current.rotation.x = state.pointer.y * 0.4 + time * 0.15;
-      meshRef.current.rotation.y = state.pointer.x * 0.4 + time * 0.2;
+    if (groupRef.current) {
+      // Gentle constant rotation
+      groupRef.current.rotation.y = time * 0.1;
+      groupRef.current.rotation.x = time * 0.03;
+      // Elegant floating movement
+      groupRef.current.position.y = Math.sin(time * 0.5) * 0.08;
+      // Mouse interaction tilt
+      groupRef.current.rotation.x += (state.pointer.y * 0.3 - groupRef.current.rotation.x) * 0.05;
+      groupRef.current.rotation.y += (state.pointer.x * 0.3 - groupRef.current.rotation.y) * 0.05;
     }
   });
 
   return (
-    <mesh ref={meshRef} scale={1.2}>
-      <torusKnotGeometry args={[1, 0.35, 160, 24]} />
-      {/* 3D Glassmorphic Distorting Material */}
-      <MeshDistortMaterial
-        color="#6366f1"
-        attach="material"
-        distort={0.25} // Liquid-like organic morphing
-        speed={1.5}
-        roughness={0.1}
-        metalness={0.15}
-        clearcoat={1.0}
-        clearcoatRoughness={0.05}
-        transmission={0.9} // Glassy transparency
-        thickness={1.2} // Refractive thickness
-      />
-    </mesh>
+    <group ref={groupRef}>
+      {/* 1. Inner semi-translucent solid sphere core */}
+      <mesh>
+        <sphereGeometry args={[1.44, 48, 48]} />
+        <meshPhysicalMaterial
+          color="#0d0f2b"
+          roughness={0.25}
+          metalness={0.15}
+          transmission={0.45}
+          thickness={0.6}
+        />
+      </mesh>
+
+      {/* 2. Outer grid lines representing latitude & longitude */}
+      <mesh>
+        <sphereGeometry args={[1.5, 28, 20]} />
+        <meshBasicMaterial
+          color="#6366f1"
+          wireframe={true}
+          transparent={true}
+          opacity={0.25}
+        />
+      </mesh>
+
+      {/* 3. Surface city nodes / data connections */}
+      <points>
+        <bufferGeometry>
+          <bufferAttribute
+            attach="attributes-position"
+            args={[positions, 3]}
+          />
+        </bufferGeometry>
+        <pointsMaterial
+          size={0.045}
+          color="#06b6d4"
+          transparent={true}
+          opacity={0.8}
+          sizeAttenuation={true}
+        />
+      </points>
+
+      {/* 4. A thin orbit ring representing data transmission/satellites */}
+      <mesh rotation={[Math.PI / 3, 0, 0]}>
+        <ringGeometry args={[1.85, 1.865, 64]} />
+        <meshBasicMaterial color="#a855f7" side={2} transparent opacity={0.35} />
+      </mesh>
+    </group>
   );
 }
 
@@ -67,16 +116,16 @@ export default function Hero3D() {
         gl={{ antialias: true, alpha: true }}
       >
         <ambientLight intensity={0.5} />
-        {/* Lights highlighting the glass edges */}
+        {/* Lights highlighting core depth */}
         <directionalLight position={[4, 5, 3]} intensity={1.8} color="#ffffff" />
         <pointLight position={[-6, -4, -5]} intensity={1.2} color="#06b6d4" />
         <pointLight position={[6, -4, 5]} intensity={1.2} color="#a855f7" />
-        
+
         <Suspense fallback={null}>
-          <MorphingShape />
+          <Globe />
         </Suspense>
-        
-        {/* Enable soft orbit adjustment on drag but disable scroll zoom */}
+
+        {/* Orbit control configuration */}
         <OrbitControls enableZoom={false} enablePan={false} autoRotate={false} />
       </Canvas>
     </motion.div>

@@ -34,12 +34,12 @@ export default function ContactForm() {
     setLoading(true);
 
     const accessKeyInput = document.getElementById('web3forms-key');
-    const accessKey = accessKeyInput ? accessKeyInput.value : 'YOUR_ACCESS_KEY_HERE';
+    const accessKey = accessKeyInput ? accessKeyInput.value : '35e30968-4910-4f56-add2-4a259cfb5b9d';
 
     // 1. Simulation Mode Check
-    if (accessKey === 'YOUR_ACCESS_KEY_HERE') {
+    if (!accessKey || accessKey === 'YOUR_ACCESS_KEY_HERE') {
       setTimeout(() => {
-        showAlert('Form Submitted (Simulation Mode)! To make this active and receive emails at sk21438@gmail.com, please generate a free access key at web3forms.com and paste it in index.html/layout.js.', 'success');
+        showAlert('Form Submitted (Simulation Mode)! To make this active and receive emails, please configure a valid access key.', 'success');
         setFormData({ name: '', email: '', subject_title: '', message: '' });
         setLoading(false);
       }, 1200);
@@ -81,7 +81,7 @@ export default function ContactForm() {
     <div className="contact-form-wrapper reveal-3d">
       <form onSubmit={handleSubmit} className="contact-form">
         {/* Web3Forms Access Key */}
-        <input type="hidden" name="access_key" id="web3forms-key" value="YOUR_ACCESS_KEY_HERE" />
+        <input type="hidden" name="access_key" id="web3forms-key" value="35e30968-4910-4f56-add2-4a259cfb5b9d" />
         <input type="checkbox" name="botcheck" className="hidden" style={{ display: 'none' }} />
 
         <div className="form-row">
